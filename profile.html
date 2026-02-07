@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VF Esports • Signup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Orbitron', sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #000, #1a0000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.card {
+  width: 340px;
+  background: #0e0e0e;
+  border: 2px solid #ff1e1e;
+  border-radius: 16px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(255,30,30,.4);
+}
+
+.logo {
+  width: 90px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  color: #ff1e1e;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  background: #ff1e1e;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <img src="logo.png" class="logo">
+  <h2>PLAYER SIGNUP</h2>
+
+  <input id="username" placeholder="In-Game Name">
+  <input id="uid" placeholder="Free Fire UID">
+
+  <button id="saveBtn" disabled>SAVE & CONTINUE</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDn1C8IWIjYXyWWCXPpXUquvrfK0V9XnJY",
+  authDomain: "vfesport-a1951.firebaseapp.com",
+  projectId: "vfesport-a1951",
+  storageBucket: "vfesport-a1951.firebasestorage.app",
+  messagingSenderId: "864482060163",
+  appId: "1:864482060163:web:ea5edc58bc2ecdfa2fb8b6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const saveBtn = document.getElementById("saveBtn");
+let currentUser = null;
+
+// WAIT for auth properly
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  currentUser = user;
+  saveBtn.disabled = false;
+
+  const snap = await getDoc(doc(db, "players", user.uid));
+  if (snap.exists()) {
+    window.location.href = "register.html";
+  }
+});
+
+saveBtn.onclick = async () => {
+  const username = document.getElementById("username").value.trim();
+  const uid = document.getElementById("uid").value.trim();
+
+  if (!username || !uid) {
+    alert("Fill all fields");
+    return;
+  }
+
+  try {
+    await setDoc(doc(db, "players", currentUser.uid), {
+      username,
+      uid,
+      email: currentUser.email,
+      createdAt: Date.now()
+    });
+
+    window.location.href = "register.html";
+  } catch (e) {
+    alert("Error saving data");
+    console.error(e);
+  }
+};
+</script>
+
+</body>
+</html>
